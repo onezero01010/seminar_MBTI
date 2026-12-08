@@ -1,8 +1,9 @@
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, ChevronRight } from "lucide-react";
 import { Link } from "react-router-dom";
 import { NunIllustration } from "../components/NunIllustration";
 import { nunConfigs } from "../components/nunConfigs";
 import { results } from "../data/results";
+import { getResultSlug } from "../lib/resultSlugs";
 
 export function TypesPage() {
   return (
@@ -16,14 +17,18 @@ export function TypesPage() {
           처음으로
         </Link>
         <h1 className="font-display text-3xl sm:text-4xl">16가지 담임 수녀님 동반 유형</h1>
-        <p className="text-sm text-ink/65">어떤 수녀님이든, 아이들에게는 꼭 필요한 선물이에요. 🎁</p>
+        <p className="text-sm text-ink/65">
+          어떤 수녀님이든, 아이들에게는 꼭 필요한 선물이에요. 🎁 카드를 누르면 자세한 설명을 볼 수
+          있어요.
+        </p>
       </div>
 
       <div className="grid gap-3 sm:grid-cols-2 sm:gap-4">
         {results.map((result) => (
-          <article
+          <Link
             key={result.code}
-            className="flex items-center gap-3 rounded-2xl border-[2.5px] border-ink bg-white p-3 shadow-pop-sm sm:p-4"
+            to={`/types/${getResultSlug(result.code)}`}
+            className="btn-pop flex items-center gap-3 rounded-2xl bg-white p-3 sm:p-4"
           >
             <NunIllustration code={result.code} className="w-20 shrink-0" />
             <div className="min-w-0">
@@ -33,7 +38,8 @@ export function TypesPage() {
               <h2 className="font-display text-xl">{result.name}</h2>
               <p className="mt-0.5 text-sm leading-5 text-ink/70">{result.summary}</p>
             </div>
-          </article>
+            <ChevronRight aria-hidden="true" size={20} className="ml-auto shrink-0 text-ink/40" />
+          </Link>
         ))}
       </div>
     </section>

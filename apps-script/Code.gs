@@ -82,7 +82,8 @@ function onOpen() {
 
 /**
  * results 탭을 읽어 summary 탭을 다시 만든다.
- * 같은 기기(anonId)가 같은 회차에 여러 번 응답했으면 마지막 응답만 센다.
+ * 같은 이름이 같은 회차에 여러 번 응답했으면 마지막 응답만 센다.
+ * (기기 구분용 anonId는 기록만 하고 집계에는 쓰지 않는다.)
  */
 function updateSummary() {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
@@ -94,7 +95,6 @@ function updateSummary() {
   const header = values.length ? values[0] : [];
   const col = (name) => header.indexOf(name);
   const iSession = col("session");
-  const iAnon = col("anonId");
   const iType = col("type");
   const iName = col("name");
   const iLocation = col("location");
@@ -102,9 +102,10 @@ function updateSummary() {
   const rows = values.slice(1).filter((r) => /^[EI][SN][TF][JP]$/.test(r[iType]));
   const latest = new Map();
   rows.forEach((r, idx) => {
-    const anon = String(r[iAnon] || "");
-    // anonId가 없으면 중복을 판단할 수 없으니 각각 센다.
-    const key = anon ? r[iSession] + "|" + anon : "row" + idx;
+    // 띄어쓰기 차이는 무시한다 ("마리아 수녀" = "마리아수녀").
+    const name = iName >= 0 ? String(r[iName] || "").replace(/\s+/g, "") : "";
+    // 이름을 비워 둔 응답은 누구인지 알 수 없으니 각각 한 명으로 센다.
+    const key = name ? r[iSession] + "|" + name : "row" + idx;
     latest.set(key, r); // 시간순으로 쌓이므로 뒤의 응답이 덮어쓴다.
   });
   const people = Array.from(latest.values()).map((r) => ({
@@ -120,7 +121,7 @@ function updateSummary() {
   const sectionRows = [];
 
   out.push(["세미나 응답 집계", "", "업데이트: " + formatNow()]);
-  out.push(["전체 응답 " + rows.length + "건 · 중복 제외 " + total + "명 (같은 기기·같은 회차는 마지막 응답만)"]);
+  out.push(["전체 응답 " + rows.length + "건 · 중복 제외 " + total + "명 (같은 이름·같은 회차는 마지막 응답만)"]);
   out.push([]);
 
   // 1) 유형별
@@ -155,14 +156,24 @@ function updateSummary() {
   });
   out.push([]);
 
-  // 3) 위치별
+  // 3) 위치별 × 유형별 인원 (0명인 칸은 읽기 쉽게 비워 둔다)
+  const typeCodes = TYPES.map(([code]) => code);
   sectionRows.push(out.length);
-  out.push(["위치", "", "인원", "비율", "가장 많은 유형"]);
+  out.push(["위치", "", "인원", "비율", "가장 많은 유형"].concat(typeCodes));
   const locations = unique(people.map((p) => p.location || "(미입력)")).sort();
   locations.forEach((loc) => {
     const matched = people.filter((p) => (p.location || "(미입력)") === loc);
-    out.push([loc, "", matched.length, ratio(matched.length, total), topTypes(matched)]);
+    out.push(
+      [loc, "", matched.length, ratio(matched.length, total), topTypes(matched)].concat(
+        typeCodes.map((code) => matched.filter((p) => p.type === code).length || ""),
+      ),
+    );
   });
+  out.push(
+    ["합계", "", total, total ? 1 : 0, topTypes(people)].concat(
+      typeCodes.map((code) => people.filter((p) => p.type === code).length || ""),
+    ),
+  );
   out.push([]);
 
   // 4) 유형별 명단
