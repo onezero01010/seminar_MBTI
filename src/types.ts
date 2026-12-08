@@ -52,3 +52,8 @@ export interface ResultType {
 }
 
 export type Answers = Partial<Record<number, AnswerChoice>>;
+
+export interface Profile {
+  name: string;
+  location: string;
+}

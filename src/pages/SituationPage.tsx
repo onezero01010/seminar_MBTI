@@ -1,8 +1,14 @@
 import { ChevronRight } from "lucide-react";
 import { Link } from "react-router-dom";
 import { NunIllustration } from "../components/NunIllustration";
+import { useQuiz } from "../state/useQuiz";
+
+const inputClass =
+  "w-full min-w-0 border-b-2 border-dashed border-ink/30 bg-transparent px-1 pb-0.5 font-bold outline-none placeholder:font-medium placeholder:text-ink/35 focus:border-berry";
 
 export function SituationPage() {
+  const { profile, setProfile } = useQuiz();
+
   return (
     <section className="flex flex-1 flex-col justify-center gap-6 py-1 sm:gap-8 sm:py-3">
       <div className="text-center">
@@ -24,7 +30,37 @@ export function SituationPage() {
             <dl className="mt-4 space-y-2 text-left text-sm sm:text-base">
               <div className="flex gap-3">
                 <dt className="w-14 shrink-0 font-bold text-ink/50">성 명</dt>
-                <dd className="font-bold">사랑하는 수녀님</dd>
+                <dd className="flex-1">
+                  <label htmlFor="profile-name" className="sr-only">
+                    성명
+                  </label>
+                  <input
+                    id="profile-name"
+                    value={profile.name}
+                    onChange={(e) => setProfile({ ...profile, name: e.target.value })}
+                    maxLength={40}
+                    autoComplete="off"
+                    placeholder="수녀님 이름을 적어 주세요"
+                    className={inputClass}
+                  />
+                </dd>
+              </div>
+              <div className="flex gap-3">
+                <dt className="w-14 shrink-0 font-bold text-ink/50">소 속</dt>
+                <dd className="flex-1">
+                  <label htmlFor="profile-location" className="sr-only">
+                    소속 (지역 또는 공동체)
+                  </label>
+                  <input
+                    id="profile-location"
+                    value={profile.location}
+                    onChange={(e) => setProfile({ ...profile, location: e.target.value })}
+                    maxLength={40}
+                    autoComplete="off"
+                    placeholder="지역 또는 공동체"
+                    className={inputClass}
+                  />
+                </dd>
               </div>
               <div className="flex gap-3">
                 <dt className="w-14 shrink-0 font-bold text-ink/50">발령지</dt>
@@ -53,6 +89,10 @@ export function SituationPage() {
 
       <p className="text-center text-sm font-semibold leading-6 text-ink/65">
         정답은 없어요. 수녀님 마음이 먼저 가는 쪽을 골라 주세요. 🙌
+        <br />
+        <span className="text-xs font-medium text-ink/50">
+          이름과 소속은 세미나 결과 집계에만 쓰여요. 비워 두셔도 괜찮아요.
+        </span>
       </p>
 
       <Link

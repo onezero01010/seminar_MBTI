@@ -8,7 +8,7 @@ import { useQuiz } from "../state/useQuiz";
 
 export function LoadingPage() {
   const navigate = useNavigate();
-  const { answers } = useQuiz();
+  const { answers, profile } = useQuiz();
 
   useEffect(() => {
     if (!isComplete(answers)) {
@@ -16,11 +16,11 @@ export function LoadingPage() {
     }
     const timer = window.setTimeout(() => {
       const type = scoreAnswers(answers);
-      archiveResult(answers, type);
+      archiveResult(answers, type, profile);
       navigate(`/result/${getResultSlug(type)}`, { replace: true });
     }, 1600);
     return () => window.clearTimeout(timer);
-  }, [answers, navigate]);
+  }, [answers, profile, navigate]);
 
   if (!isComplete(answers)) {
     return <Navigate to="/" replace />;

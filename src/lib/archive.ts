@@ -1,5 +1,5 @@
 import { questions } from "../data/questions";
-import type { Answers, TypeCode } from "../types";
+import type { Answers, Profile, TypeCode } from "../types";
 import { countPoles } from "./scoring";
 
 const ARCHIVE_URL = import.meta.env.VITE_ARCHIVE_URL;
@@ -34,7 +34,7 @@ function getAnonId() {
 }
 
 /** 결과를 구글 시트로 전송한다. 실패해도 사용자 흐름에는 영향을 주지 않는다. */
-export function archiveResult(answers: Answers, type: TypeCode) {
+export function archiveResult(answers: Answers, type: TypeCode, profile: Profile) {
   if (!ARCHIVE_URL) return;
 
   const payload = {
@@ -43,6 +43,8 @@ export function archiveResult(answers: Answers, type: TypeCode) {
     type,
     counts: countPoles(answers),
     answers: questions.map((question) => answers[question.id] ?? ""),
+    name: profile.name.trim().slice(0, 40),
+    location: profile.location.trim().slice(0, 40),
   };
 
   // text/plain + no-cors: Apps Script는 CORS preflight를 처리하지 못하므로 단순 요청으로 보낸다.
