@@ -1,5 +1,5 @@
 import { toPng } from "html-to-image";
-import { Download, RotateCcw, Share2 } from "lucide-react";
+import { Download, RotateCcw, Share2, Sparkles } from "lucide-react";
 import { useRef } from "react";
 import { Link, Navigate, useParams } from "react-router-dom";
 import { ResultCard } from "../components/ResultCard";
@@ -106,6 +106,14 @@ export function ResultPage() {
           className="btn-pop inline-flex min-h-12 items-center justify-center rounded-2xl bg-sunny px-4 font-bold"
         >
           모든 유형 보기
+        </Link>
+        <Link
+          to="/wallpaper"
+          state={{ from: `/result/${getResultSlug(result.code)}` }}
+          className="btn-pop col-span-2 inline-flex min-h-16 items-center justify-center gap-2 rounded-2xl bg-lilac px-5 font-display text-2xl text-white"
+        >
+          <Sparkles aria-hidden="true" size={24} />
+          나만의 페이지 만들기
         </Link>
       </div>
     </section>

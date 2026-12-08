@@ -7,6 +7,7 @@ import { ResultPage } from "./pages/ResultPage";
 import { SituationPage } from "./pages/SituationPage";
 import { TypeDetailPage } from "./pages/TypeDetailPage";
 import { TypesPage } from "./pages/TypesPage";
+import { WallpaperPage } from "./pages/WallpaperPage";
 
 export default function App() {
   return (
@@ -19,6 +20,7 @@ export default function App() {
         <Route path="result/:typeCode" element={<ResultPage />} />
         <Route path="types" element={<TypesPage />} />
         <Route path="types/:slug" element={<TypeDetailPage />} />
+        <Route path="wallpaper" element={<WallpaperPage />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Route>
     </Routes>
