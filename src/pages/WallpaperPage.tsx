@@ -1,13 +1,11 @@
 import { ArrowLeft, Check, Download, Expand, Loader2, Pencil, RotateCcw, X } from "lucide-react";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { characterDataUrl } from "../wallpaper/characters";
 import { drawBackground, drawWallpaper, H, W } from "../wallpaper/draw";
 import {
   PLACEHOLDER_TEXT,
   TEXT_MAX,
   TEXT_RECOMMENDED,
-  characterOptions,
   colorOptions,
   fontOptions,
   loadDesign,
@@ -19,13 +17,7 @@ import {
   type TemplateId,
   type WallpaperDesign,
 } from "../wallpaper/options";
-import {
-  ensureCharacterImage,
-  ensureFont,
-  getCachedCharacterImage,
-  renderWallpaperPng,
-  saveWallpaper,
-} from "../wallpaper/render";
+import { ensureFont, renderWallpaperPng, saveWallpaper } from "../wallpaper/render";
 
 /** 나의 동반 다짐 배경화면 만들기: 꾸미기 → 완성 이미지 확인·저장 */
 export function WallpaperPage() {
@@ -189,7 +181,14 @@ function EditStep({
                   onSelect={() => set("font", option.id)}
                   className="flex-col gap-1 px-2 py-3"
                 >
-                  <span className="text-2xl" style={{ fontFamily: option.family, fontWeight: option.weight }}>
+                  <span
+                    className="flex h-10 items-center whitespace-nowrap leading-none"
+                    style={{
+                      fontFamily: option.family,
+                      fontWeight: option.weight,
+                      fontSize: `${1.6 * option.scale}rem`,
+                    }}
+                  >
                     함께 걷기
                   </span>
                   <span className="text-base">{option.label}</span>
@@ -214,34 +213,6 @@ function EditStep({
                   <span className="text-base">{option.label}</span>
                 </Choice>
               ))}
-            </div>
-          </Section>
-
-          <Section step="6" title="캐릭터">
-            <div className="grid grid-cols-2 gap-3">
-              {characterOptions.map((option) => {
-                const src = characterDataUrl(option.id, palettes[design.color]);
-                return (
-                  <Choice
-                    key={option.id}
-                    selected={design.character === option.id}
-                    onSelect={() => set("character", option.id)}
-                    className="flex-col gap-1 px-2 py-3 text-base"
-                  >
-                    {src ? (
-                      <img src={src} alt="" className="h-20 w-20" />
-                    ) : (
-                      <span
-                        aria-hidden="true"
-                        className="flex h-20 w-20 items-center justify-center rounded-full border-2 border-dashed border-ink/25 text-ink/35"
-                      >
-                        <X size={32} />
-                      </span>
-                    )}
-                    <span>{option.label}</span>
-                  </Choice>
-                );
-              })}
             </div>
           </Section>
 
@@ -315,19 +286,16 @@ function PhonePreview({ design }: { design: WallpaperDesign }) {
   const [assetVersion, setAssetVersion] = useState(0);
   const sampleText = design.text.trim() ? design.text : PLACEHOLDER_TEXT;
 
-  // 글꼴·캐릭터를 불러오면 다시 그린다.
+  // 글꼴을 불러오면 다시 그린다.
   useEffect(() => {
     let alive = true;
-    void Promise.allSettled([
-      ensureFont(design.font, sampleText),
-      ensureCharacterImage(design.character, design.color),
-    ]).then(() => {
+    void ensureFont(design.font, sampleText).then(() => {
       if (alive) setAssetVersion((v) => v + 1);
     });
     return () => {
       alive = false;
     };
-  }, [design.font, design.character, design.color, sampleText]);
+  }, [design.font, sampleText]);
 
   useEffect(() => {
     if (!("fonts" in document)) return;
@@ -339,9 +307,7 @@ function PhonePreview({ design }: { design: WallpaperDesign }) {
   useEffect(() => {
     const ctx = canvasRef.current?.getContext("2d");
     if (!ctx) return;
-    drawWallpaper(ctx, design, getCachedCharacterImage(design.character, design.color), {
-      placeholder: PLACEHOLDER_TEXT,
-    });
+    drawWallpaper(ctx, design, { placeholder: PLACEHOLDER_TEXT });
   }, [design, assetVersion]);
 
   return (

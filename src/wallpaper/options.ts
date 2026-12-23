@@ -1,8 +1,7 @@
-export type TemplateId = "path" | "sun" | "sprout" | "night";
+export type TemplateId = "spring" | "summer" | "autumn" | "winter";
 export type ColorId = "ivory" | "pink" | "sky" | "green" | "purple";
-export type FontId = "basic" | "soft";
+export type FontId = "jua" | "gaegu" | "melody" | "gamja" | "dongle" | "poor" | "single" | "pen";
 export type SizeId = "small" | "medium" | "large";
-export type CharacterId = "walk" | "hands" | "sprout" | "none";
 
 export interface WallpaperDesign {
   text: string;
@@ -10,7 +9,6 @@ export interface WallpaperDesign {
   color: ColorId;
   font: FontId;
   size: SizeId;
-  character: CharacterId;
 }
 
 export interface Palette {
@@ -23,7 +21,7 @@ export interface Palette {
   soft: string;
   /** 장식에 쓰는 중간 색 */
   accent: string;
-  /** 포인트 색 (캐릭터 옷, 작은 장식) */
+  /** 포인트 색 (작은 장식, 눈사람 목도리) */
   deep: string;
 }
 
@@ -34,18 +32,17 @@ export const PLACEHOLDER_TEXT = "나는 먼저 듣고, 함께 걷는 동반자�
 
 export const defaultDesign: WallpaperDesign = {
   text: "",
-  template: "path",
+  template: "spring",
   color: "ivory",
-  font: "basic",
+  font: "jua",
   size: "medium",
-  character: "walk",
 };
 
 export const templateOptions: { id: TemplateId; label: string }[] = [
-  { id: "path", label: "함께 걷는 길" },
-  { id: "sun", label: "따뜻한 햇살" },
-  { id: "sprout", label: "자라는 새싹" },
-  { id: "night", label: "포근한 밤" },
+  { id: "spring", label: "봄 · 벚꽃 언덕" },
+  { id: "summer", label: "여름 · 푸른 바다" },
+  { id: "autumn", label: "가을 · 단풍 숲" },
+  { id: "winter", label: "겨울 · 눈 오는 날" },
 ];
 
 export const palettes: Record<ColorId, Palette> = {
@@ -101,22 +98,26 @@ export interface FontDef {
   description: string;
   family: string;
   weight: number;
+  /** 글꼴마다 같은 px에서도 보이는 크기가 달라서 곱해 주는 값 */
+  scale: number;
 }
 
+const FALLBACK = '"Pretendard Variable", Pretendard, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif';
+
 export const fonts: Record<FontId, FontDef> = {
-  basic: {
-    label: "읽기 편한 글꼴",
-    description: "또렷하고 깔끔해요",
-    family: '"Pretendard Variable", Pretendard, "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif',
-    weight: 600,
-  },
-  soft: {
-    label: "부드러운 글꼴",
-    description: "손편지처럼 따뜻해요",
-    family: '"Gowun Batang", "Nanum Myeongjo", "AppleMyungjo", serif',
-    weight: 700,
-  },
+  jua: { label: "주아체", description: "동글동글 또렷해요", family: `Jua, ${FALLBACK}`, weight: 400, scale: 1 },
+  gaegu: { label: "개구체", description: "아이가 쓴 글씨 같아요", family: `Gaegu, ${FALLBACK}`, weight: 700, scale: 1 },
+  melody: { label: "하이멜로디", description: "수줍고 귀여워요", family: `"Hi Melody", ${FALLBACK}`, weight: 400, scale: 1.04 },
+  gamja: { label: "감자꽃체", description: "삐뚤빼뚤 정겨워요", family: `"Gamja Flower", ${FALLBACK}`, weight: 400, scale: 1.12 },
+  dongle: { label: "동글체", description: "말랑말랑 포근해요", family: `Dongle, ${FALLBACK}`, weight: 700, scale: 1.6 },
+  poor: { label: "푸어스토리", description: "동화책처럼 따뜻해요", family: `"Poor Story", ${FALLBACK}`, weight: 400, scale: 1.05 },
+  single: { label: "싱글데이", description: "통통 튀고 발랄해요", family: `"Single Day", ${FALLBACK}`, weight: 400, scale: 1.1 },
+  pen: { label: "나눔손글씨 펜", description: "손편지처럼 다정해요", family: `"Nanum Pen Script", ${FALLBACK}`, weight: 400, scale: 1.25 },
 };
+
+/** 위 글꼴을 한 번에 불러오는 스타일시트. 꾸미기 화면에 들어왔을 때만 불러온다. */
+export const FONT_STYLESHEET =
+  "https://fonts.googleapis.com/css2?family=Dongle:wght@700&family=Gaegu:wght@700&family=Gamja+Flower&family=Hi+Melody&family=Jua&family=Nanum+Pen+Script&family=Poor+Story&family=Single+Day&display=swap";
 
 export const fontOptions = (Object.keys(fonts) as FontId[]).map((id) => ({ id, ...fonts[id] }));
 
@@ -130,16 +131,10 @@ export const MIN_FONT_SIZE = 52;
 
 export const sizeOptions = (Object.keys(sizes) as SizeId[]).map((id) => ({ id, ...sizes[id] }));
 
-export const characterOptions: { id: CharacterId; label: string }[] = [
-  { id: "walk", label: "함께 걷는 두 사람" },
-  { id: "hands", label: "서로를 감싸는 손" },
-  { id: "sprout", label: "작은 새싹" },
-  { id: "none", label: "캐릭터 없이" },
-];
-
+/** size는 글꼴 차이를 보정하기 전의 크기다. */
 export function fontSpec(font: FontId, size: number) {
   const def = fonts[font];
-  return `${def.weight} ${size}px ${def.family}`;
+  return `${def.weight} ${size * def.scale}px ${def.family}`;
 }
 
 /** 입력값 정리: 최대 글자 수와 줄 수를 넘지 않게 한다. */
@@ -160,7 +155,6 @@ export function loadDesign(): WallpaperDesign {
       color: pick(parsed.color, colorOptions, defaultDesign.color),
       font: pick(parsed.font, fontOptions, defaultDesign.font),
       size: pick(parsed.size, sizeOptions, defaultDesign.size),
-      character: pick(parsed.character, characterOptions, defaultDesign.character),
     };
   } catch {
     return defaultDesign;

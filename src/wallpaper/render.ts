@@ -1,41 +1,23 @@
-import { characterDataUrl } from "./characters";
 import { H, W, drawWallpaper } from "./draw";
-import { fontSpec, palettes, sizes, type CharacterId, type ColorId, type FontId, type WallpaperDesign } from "./options";
+import { FONT_STYLESHEET, fontSpec, sizes, type FontId, type WallpaperDesign } from "./options";
 
-const imageCache = new Map<string, Promise<HTMLImageElement>>();
+let fontStyles: Promise<void> | null = null;
 
-/** 캐릭터 SVG를 이미지로 불러온다. 같은 캐릭터·색은 한 번만 불러온다. */
-export function loadCharacterImage(character: CharacterId, color: ColorId): Promise<HTMLImageElement | null> {
-  const url = characterDataUrl(character, palettes[color]);
-  if (!url) return Promise.resolve(null);
-  const key = `${character}:${color}`;
-  let promise = imageCache.get(key);
-  if (!promise) {
-    promise = new Promise<HTMLImageElement>((resolve, reject) => {
-      const image = new Image();
-      image.onload = () => resolve(image);
-      image.onerror = () => reject(new Error("character image failed to load"));
-      image.src = url;
-    });
-    // 실패한 것은 다음에 다시 시도할 수 있게 캐시에서 뺀다.
-    promise.catch(() => imageCache.delete(key));
-    imageCache.set(key, promise);
-  }
-  return promise;
-}
-
-const loadedImages = new Map<string, HTMLImageElement>();
-
-/** 이미 불러온 캐릭터 이미지를 바로 돌려준다 (미리보기용). 아직이면 null. */
-export function getCachedCharacterImage(character: CharacterId, color: ColorId): HTMLImageElement | null {
-  return loadedImages.get(`${character}:${color}`) ?? null;
-}
-
-/** 캐릭터 이미지를 불러오고, 완료되면 동기 조회용 목록에 넣어 둔다. */
-export async function ensureCharacterImage(character: CharacterId, color: ColorId) {
-  const image = await loadCharacterImage(character, color);
-  if (image) loadedImages.set(`${character}:${color}`, image);
-  return image;
+/** 글꼴 스타일시트를 한 번만 붙인다. 실패하면 다음에 다시 시도한다. */
+export function ensureFontStyles(): Promise<void> {
+  fontStyles ??= new Promise<void>((resolve, reject) => {
+    const link = document.createElement("link");
+    link.rel = "stylesheet";
+    link.href = FONT_STYLESHEET;
+    link.onload = () => resolve();
+    link.onerror = () => {
+      link.remove();
+      fontStyles = null;
+      reject(new Error("font stylesheet failed to load"));
+    };
+    document.head.appendChild(link);
+  });
+  return fontStyles;
 }
 
 /**
@@ -44,6 +26,7 @@ export async function ensureCharacterImage(character: CharacterId, color: ColorI
  */
 export async function ensureFont(font: FontId, text: string, timeoutMs = 6000) {
   if (!("fonts" in document)) return;
+  await Promise.race([ensureFontStyles().catch(() => undefined), wait(timeoutMs)]);
   const sample = `${text}가나다라마바사아자차카타파하0123456789`;
   const loads = Object.values(sizes).map((size) => document.fonts.load(fontSpec(font, size.base), sample));
   await Promise.race([Promise.allSettled(loads), wait(timeoutMs)]);
@@ -54,18 +37,15 @@ function wait(ms: number) {
   return new Promise((resolve) => window.setTimeout(resolve, ms));
 }
 
-/** 글꼴과 캐릭터가 모두 준비된 뒤 1080×1920 PNG를 만든다. */
+/** 글꼴이 준비된 뒤 1080×1920 PNG를 만든다. */
 export async function renderWallpaperPng(design: WallpaperDesign): Promise<Blob> {
-  const [image] = await Promise.all([
-    ensureCharacterImage(design.character, design.color),
-    ensureFont(design.font, design.text),
-  ]);
+  await ensureFont(design.font, design.text);
   const canvas = document.createElement("canvas");
   canvas.width = W;
   canvas.height = H;
   const ctx = canvas.getContext("2d");
   if (!ctx) throw new Error("canvas is not supported");
-  drawWallpaper(ctx, design, image);
+  drawWallpaper(ctx, design);
   const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/png"));
   if (!blob) throw new Error("could not create png");
   return blob;
