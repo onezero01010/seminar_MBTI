@@ -8,7 +8,7 @@
   --color-mint: #06d6a0;
   --color-lilac: #9b5de5;
   --color-paper: #fff8ec;
-  --font-display: "Jua", "Pretendard", "Noto Sans KR", sans-serif;
+  --font-display: "Jua", "Pretendard Variable", "Pretendard", "Noto Sans KR", sans-serif;
   --shadow-pop: 4px 4px 0 #2b2d42;
   --shadow-pop-sm: 3px 3px 0 #2b2d42;
   --animate-bob: bob 2.4s ease-in-out infinite;
@@ -63,6 +63,7 @@ body {
   background-size: 22px 22px;
   color: #2b2d42;
   font-family:
+    "Pretendard Variable",
     Pretendard,
     "Noto Sans KR",
     system-ui,

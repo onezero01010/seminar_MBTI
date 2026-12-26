@@ -4,10 +4,17 @@ import { useRef } from "react";
 import { Link, Navigate, useParams } from "react-router-dom";
 import { ResultCard } from "../components/ResultCard";
 import { resultMap } from "../data/results";
+import { buildFontEmbedCSS } from "../lib/embedFonts";
 import { getResultSlug, getTypeFromResultSlug } from "../lib/resultSlugs";
 import { isComplete } from "../lib/scoring";
 import { useQuiz } from "../state/useQuiz";
 import type { TypeCode } from "../types";
+
+/** 사파리와 아이폰·아이패드의 모든 브라우저 */
+function isWebKit() {
+  const ua = navigator.userAgent;
+  return ua.includes("AppleWebKit") && !/Chrome|Chromium|Android/.test(ua);
+}
 
 export function ResultPage() {
   const cardRef = useRef<HTMLDivElement>(null);
@@ -33,17 +40,20 @@ export function ResultPage() {
   }
 
   const saveImage = async () => {
-    if (!cardRef.current) {
+    const card = cardRef.current;
+    if (!card) {
       return;
     }
-    const options = { pixelRatio: 2, backgroundColor: "#fff8ec" };
-    let dataUrl: string;
-    try {
-      dataUrl = await toPng(cardRef.current, options);
-    } catch {
-      // Cross-origin web font CSS can block embedding; fall back to system fonts.
-      dataUrl = await toPng(cardRef.current, { ...options, skipFonts: true });
+    const options = {
+      pixelRatio: 2,
+      backgroundColor: "#fff8ec",
+      fontEmbedCSS: await buildFontEmbedCSS(card),
+    };
+    if (isWebKit()) {
+      // 사파리는 첫 렌더링에서 내장 글꼴을 빠뜨릴 수 있어 한 번 미리 그려 둔다.
+      await toPng(card, options);
     }
+    const dataUrl = await toPng(card, options);
     const link = document.createElement("a");
     link.download = `sister-companion-${getResultSlug(result.code)}.png`;
     link.href = dataUrl;
