@@ -48,7 +48,7 @@ export function SituationPage() {
           <div className="rounded-2xl border-2 border-dashed border-ink/25 p-4 text-center sm:p-5">
             <p className="font-display text-2xl tracking-widest text-ink sm:text-3xl">발 령 장</p>
             <div className="mt-4 space-y-4 rounded-2xl border-2 border-ink bg-sunny/30 p-4 text-left">
-              <p className="text-center text-base font-bold">✏️ 이름과 소속을 적어 주세요</p>
+              <p className="text-center text-base font-bold">✏️ 이름과 방 이름을 적어 주세요</p>
               <div>
                 <label htmlFor="profile-name" className="mb-1.5 block text-lg font-bold">
                   이름
@@ -74,7 +74,7 @@ export function SituationPage() {
               </div>
               <div>
                 <label htmlFor="profile-location" className="mb-1.5 block text-lg font-bold">
-                  소속 <span className="text-sm font-semibold text-ink/65">(지역 또는 공동체)</span>
+                  방 이름
                 </label>
                 <input
                   ref={locationRef}
@@ -83,7 +83,7 @@ export function SituationPage() {
                   onChange={(e) => setProfile({ ...profile, location: e.target.value })}
                   maxLength={40}
                   autoComplete="off"
-                  placeholder="예) 서울 공동체"
+                  placeholder="예) 라우라, 로메로"
                   aria-required="true"
                   aria-invalid={locationError}
                   aria-describedby={locationError ? "profile-location-error" : undefined}
@@ -91,7 +91,7 @@ export function SituationPage() {
                 />
                 {locationError && (
                   <p id="profile-location-error" role="alert" className="mt-1.5 text-base font-bold text-red-700">
-                    소속을 적어 주세요.
+                    방 이름을 적어 주세요.
                   </p>
                 )}
               </div>
@@ -126,7 +126,7 @@ export function SituationPage() {
         정답은 없어요. 수녀님 마음이 먼저 가는 쪽을 골라 주세요. 🙌
         <br />
         <span className="text-xs font-medium text-ink/50">
-          이름과 소속은 세미나 결과 집계에만 쓰여요.
+          이름과 방 이름은 세미나 결과 집계에만 쓰여요.
         </span>
       </p>
 
