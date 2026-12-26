@@ -4,7 +4,7 @@ import { NunIllustration } from "../components/NunIllustration";
 import { useQuiz } from "../state/useQuiz";
 
 const inputClass =
-  "w-full min-w-0 border-b-2 border-dashed border-ink/30 bg-transparent px-1 pb-0.5 font-bold outline-none placeholder:font-medium placeholder:text-ink/35 focus:border-berry";
+  "min-h-14 w-full min-w-0 rounded-xl border-[2.5px] border-ink bg-white px-4 text-lg font-bold outline-none placeholder:font-medium placeholder:text-ink/45 focus:border-berry focus:ring-4 focus:ring-berry/25";
 
 export function SituationPage() {
   const { profile, setProfile } = useQuiz();
@@ -27,41 +27,38 @@ export function SituationPage() {
         <div className="relative rounded-3xl border-[2.5px] border-ink bg-white px-5 pb-6 pt-16 shadow-pop sm:px-8">
           <div className="rounded-2xl border-2 border-dashed border-ink/25 p-4 text-center sm:p-5">
             <p className="font-display text-2xl tracking-widest text-ink sm:text-3xl">발 령 장</p>
+            <div className="mt-4 space-y-4 rounded-2xl border-2 border-ink bg-sunny/30 p-4 text-left">
+              <p className="text-center text-base font-bold">✏️ 이름과 소속을 적어 주세요</p>
+              <div>
+                <label htmlFor="profile-name" className="mb-1.5 block text-lg font-bold">
+                  이름
+                </label>
+                <input
+                  id="profile-name"
+                  value={profile.name}
+                  onChange={(e) => setProfile({ ...profile, name: e.target.value })}
+                  maxLength={40}
+                  autoComplete="off"
+                  placeholder="예) 김마리아"
+                  className={inputClass}
+                />
+              </div>
+              <div>
+                <label htmlFor="profile-location" className="mb-1.5 block text-lg font-bold">
+                  소속 <span className="text-sm font-semibold text-ink/65">(지역 또는 공동체)</span>
+                </label>
+                <input
+                  id="profile-location"
+                  value={profile.location}
+                  onChange={(e) => setProfile({ ...profile, location: e.target.value })}
+                  maxLength={40}
+                  autoComplete="off"
+                  placeholder="예) 서울 공동체"
+                  className={inputClass}
+                />
+              </div>
+            </div>
             <dl className="mt-4 space-y-2 text-left text-sm sm:text-base">
-              <div className="flex gap-3">
-                <dt className="w-14 shrink-0 font-bold text-ink/50">성 명</dt>
-                <dd className="flex-1">
-                  <label htmlFor="profile-name" className="sr-only">
-                    성명
-                  </label>
-                  <input
-                    id="profile-name"
-                    value={profile.name}
-                    onChange={(e) => setProfile({ ...profile, name: e.target.value })}
-                    maxLength={40}
-                    autoComplete="off"
-                    placeholder="수녀님 이름을 적어 주세요"
-                    className={inputClass}
-                  />
-                </dd>
-              </div>
-              <div className="flex gap-3">
-                <dt className="w-14 shrink-0 font-bold text-ink/50">소 속</dt>
-                <dd className="flex-1">
-                  <label htmlFor="profile-location" className="sr-only">
-                    소속 (지역 또는 공동체)
-                  </label>
-                  <input
-                    id="profile-location"
-                    value={profile.location}
-                    onChange={(e) => setProfile({ ...profile, location: e.target.value })}
-                    maxLength={40}
-                    autoComplete="off"
-                    placeholder="지역 또는 공동체"
-                    className={inputClass}
-                  />
-                </dd>
-              </div>
               <div className="flex gap-3">
                 <dt className="w-14 shrink-0 font-bold text-ink/50">발령지</dt>
                 <dd className="font-bold">살레시오 행복학교 2학년 3반</dd>

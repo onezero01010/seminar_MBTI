@@ -1,6 +1,6 @@
 import { ArrowLeft, Check, Download, Expand, Loader2, Pencil, RotateCcw, X } from "lucide-react";
 import { type ReactNode, useEffect, useRef, useState } from "react";
-import { Link, useLocation } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { drawBackground, drawWallpaper, H, W } from "../wallpaper/draw";
 import {
   PLACEHOLDER_TEXT,
@@ -21,8 +21,6 @@ import { ensureFont, renderWallpaperPng, saveWallpaper } from "../wallpaper/rend
 
 /** 나의 동반 다짐 배경화면 만들기: 꾸미기 → 완성 이미지 확인·저장 */
 export function WallpaperPage() {
-  const location = useLocation();
-  const backTo = (location.state as { from?: string } | null)?.from ?? "/";
   const [design, setDesign] = useState<WallpaperDesign>(loadDesign);
   const [step, setStep] = useState<"edit" | "done">("edit");
 
@@ -35,7 +33,7 @@ export function WallpaperPage() {
   }, [step]);
 
   return step === "edit" ? (
-    <EditStep design={design} onChange={setDesign} onDone={() => setStep("done")} backTo={backTo} />
+    <EditStep design={design} onChange={setDesign} onDone={() => setStep("done")} />
   ) : (
     <DoneStep design={design} onEdit={() => setStep("edit")} />
   );
@@ -48,12 +46,10 @@ function EditStep({
   design,
   onChange,
   onDone,
-  backTo,
 }: {
   design: WallpaperDesign;
   onChange: (design: WallpaperDesign) => void;
   onDone: () => void;
-  backTo: string;
 }) {
   const textRef = useRef<HTMLTextAreaElement>(null);
   const [emptyError, setEmptyError] = useState(false);
@@ -83,11 +79,11 @@ function EditStep({
   return (
     <section className="flex flex-1 flex-col gap-4 break-keep py-1 sm:py-3">
       <Link
-        to={backTo}
+        to="/"
         className="inline-flex min-h-11 w-fit items-center gap-2 text-base font-bold text-ink/60 hover:text-berry"
       >
         <ArrowLeft aria-hidden="true" size={20} />
-        이전으로
+        첫 화면으로
       </Link>
 
       <div className="space-y-2">
