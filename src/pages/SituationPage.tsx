@@ -1,13 +1,33 @@
 import { ChevronRight } from "lucide-react";
-import { Link } from "react-router-dom";
+import { useRef, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { NunIllustration } from "../components/NunIllustration";
 import { useQuiz } from "../state/useQuiz";
 
 const inputClass =
-  "min-h-14 w-full min-w-0 rounded-xl border-[2.5px] border-ink bg-white px-4 text-lg font-bold outline-none placeholder:font-medium placeholder:text-ink/45 focus:border-berry focus:ring-4 focus:ring-berry/25";
+  "min-h-14 w-full min-w-0 rounded-xl border-[2.5px] bg-white px-4 text-lg font-bold outline-none placeholder:font-medium placeholder:text-ink/45 focus:border-berry focus:ring-4 focus:ring-berry/25";
 
 export function SituationPage() {
   const { profile, setProfile } = useQuiz();
+  const navigate = useNavigate();
+  const nameRef = useRef<HTMLInputElement>(null);
+  const locationRef = useRef<HTMLInputElement>(null);
+  const [submitted, setSubmitted] = useState(false);
+  const nameEmpty = profile.name.trim() === "";
+  const locationEmpty = profile.location.trim() === "";
+  const nameError = submitted && nameEmpty;
+  const locationError = submitted && locationEmpty;
+
+  const start = () => {
+    if (nameEmpty || locationEmpty) {
+      setSubmitted(true);
+      const target = nameEmpty ? nameRef.current : locationRef.current;
+      target?.focus({ preventScroll: true });
+      target?.scrollIntoView({ behavior: "smooth", block: "center" });
+      return;
+    }
+    navigate("/q/1");
+  };
 
   return (
     <section className="flex flex-1 flex-col justify-center gap-6 py-1 sm:gap-8 sm:py-3">
@@ -34,28 +54,46 @@ export function SituationPage() {
                   이름
                 </label>
                 <input
+                  ref={nameRef}
                   id="profile-name"
                   value={profile.name}
                   onChange={(e) => setProfile({ ...profile, name: e.target.value })}
                   maxLength={40}
                   autoComplete="off"
                   placeholder="예) 김마리아"
-                  className={inputClass}
+                  aria-required="true"
+                  aria-invalid={nameError}
+                  aria-describedby={nameError ? "profile-name-error" : undefined}
+                  className={`${inputClass} ${nameError ? "border-berry" : "border-ink"}`}
                 />
+                {nameError && (
+                  <p id="profile-name-error" role="alert" className="mt-1.5 text-base font-bold text-red-700">
+                    이름을 적어 주세요.
+                  </p>
+                )}
               </div>
               <div>
                 <label htmlFor="profile-location" className="mb-1.5 block text-lg font-bold">
                   소속 <span className="text-sm font-semibold text-ink/65">(지역 또는 공동체)</span>
                 </label>
                 <input
+                  ref={locationRef}
                   id="profile-location"
                   value={profile.location}
                   onChange={(e) => setProfile({ ...profile, location: e.target.value })}
                   maxLength={40}
                   autoComplete="off"
                   placeholder="예) 서울 공동체"
-                  className={inputClass}
+                  aria-required="true"
+                  aria-invalid={locationError}
+                  aria-describedby={locationError ? "profile-location-error" : undefined}
+                  className={`${inputClass} ${locationError ? "border-berry" : "border-ink"}`}
                 />
+                {locationError && (
+                  <p id="profile-location-error" role="alert" className="mt-1.5 text-base font-bold text-red-700">
+                    소속을 적어 주세요.
+                  </p>
+                )}
               </div>
             </div>
             <dl className="mt-4 space-y-2 text-left text-sm sm:text-base">
@@ -88,17 +126,18 @@ export function SituationPage() {
         정답은 없어요. 수녀님 마음이 먼저 가는 쪽을 골라 주세요. 🙌
         <br />
         <span className="text-xs font-medium text-ink/50">
-          이름과 소속은 세미나 결과 집계에만 쓰여요. 비워 두셔도 괜찮아요.
+          이름과 소속은 세미나 결과 집계에만 쓰여요.
         </span>
       </p>
 
-      <Link
-        to="/q/1"
+      <button
+        type="button"
+        onClick={start}
         className="btn-pop inline-flex min-h-12 items-center justify-center gap-2 rounded-2xl bg-mint px-5 py-3 font-display text-xl text-ink sm:min-h-14 sm:text-2xl"
       >
         교실 문 열기
         <ChevronRight aria-hidden="true" size={22} />
-      </Link>
+      </button>
     </section>
   );
 }
