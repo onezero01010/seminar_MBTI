@@ -2,6 +2,7 @@ import { ArrowLeft, Check, Download, Expand, Loader2, Pencil, RotateCcw, X } fro
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { drawBackground, drawWallpaper, H, W } from "../wallpaper/draw";
+import { ensureTemplateImage, isImageTemplate } from "../wallpaper/images";
 import {
   PLACEHOLDER_TEXT,
   TEXT_MAX,
@@ -147,25 +148,31 @@ function EditStep({
           </Section>
 
           <Section step="3" title="배경 색상">
-            <div className="grid grid-cols-3 gap-2.5 sm:grid-cols-5">
-              {colorOptions.map((option) => (
-                <Choice
-                  key={option.id}
-                  selected={design.color === option.id}
-                  onSelect={() => set("color", option.id)}
-                  className="flex-col gap-1.5 px-1 py-2.5 text-base"
-                >
-                  <span
-                    aria-hidden="true"
-                    className="h-10 w-10 rounded-full border-2 border-ink/20"
-                    style={{
-                      background: `linear-gradient(${palettes[option.id].bg}, ${palettes[option.id].accent})`,
-                    }}
-                  />
-                  <span className="whitespace-nowrap">{option.label}</span>
-                </Choice>
-              ))}
-            </div>
+            {isImageTemplate(design.template) ? (
+              <p className="rounded-2xl bg-white px-4 py-3 text-base text-ink/70">
+                이 템플릿은 그림의 색을 그대로 써요. 다른 템플릿을 고르면 배경 색상을 바꿀 수 있어요.
+              </p>
+            ) : (
+              <div className="grid grid-cols-3 gap-2.5 sm:grid-cols-5">
+                {colorOptions.map((option) => (
+                  <Choice
+                    key={option.id}
+                    selected={design.color === option.id}
+                    onSelect={() => set("color", option.id)}
+                    className="flex-col gap-1.5 px-1 py-2.5 text-base"
+                  >
+                    <span
+                      aria-hidden="true"
+                      className="h-10 w-10 rounded-full border-2 border-ink/20"
+                      style={{
+                        background: `linear-gradient(${palettes[option.id].bg}, ${palettes[option.id].accent})`,
+                      }}
+                    />
+                    <span className="whitespace-nowrap">{option.label}</span>
+                  </Choice>
+                ))}
+              </div>
+            )}
           </Section>
 
           <Section step="4" title="글꼴">
@@ -293,6 +300,19 @@ function PhonePreview({ design }: { design: WallpaperDesign }) {
     };
   }, [design.font, sampleText]);
 
+  // 템플릿 그림을 불러오면 다시 그린다.
+  useEffect(() => {
+    let alive = true;
+    ensureTemplateImage(design.template)
+      .then(() => {
+        if (alive) setAssetVersion((v) => v + 1);
+      })
+      .catch(() => undefined);
+    return () => {
+      alive = false;
+    };
+  }, [design.template]);
+
   useEffect(() => {
     if (!("fonts" in document)) return;
     const bump = () => setAssetVersion((v) => v + 1);
@@ -330,8 +350,22 @@ function TemplateThumb({ template, design }: { template: TemplateId; design: Wal
   useEffect(() => {
     const ctx = canvasRef.current?.getContext("2d");
     if (!ctx) return;
-    ctx.setTransform(0.2, 0, 0, 0.2, 0, 0);
-    drawBackground(ctx, template, palettes[design.color]);
+    let alive = true;
+    const draw = () => {
+      ctx.setTransform(0.2, 0, 0, 0.2, 0, 0);
+      drawBackground(ctx, template, palettes[design.color]);
+    };
+    draw();
+    if (isImageTemplate(template)) {
+      ensureTemplateImage(template)
+        .then(() => {
+          if (alive) draw();
+        })
+        .catch(() => undefined);
+    }
+    return () => {
+      alive = false;
+    };
   }, [template, design.color]);
   return (
     <canvas

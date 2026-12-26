@@ -1,4 +1,5 @@
 import { H, W, drawWallpaper } from "./draw";
+import { ensureTemplateImage } from "./images";
 import { FONT_STYLESHEET, fontSpec, sizes, type FontId, type WallpaperDesign } from "./options";
 
 let fontStyles: Promise<void> | null = null;
@@ -37,9 +38,9 @@ function wait(ms: number) {
   return new Promise((resolve) => window.setTimeout(resolve, ms));
 }
 
-/** 글꼴이 준비된 뒤 1080×1920 PNG를 만든다. */
+/** 글꼴과 템플릿 그림이 준비된 뒤 1080×1920 PNG를 만든다. */
 export async function renderWallpaperPng(design: WallpaperDesign): Promise<Blob> {
-  await ensureFont(design.font, design.text);
+  await Promise.all([ensureFont(design.font, design.text), ensureTemplateImage(design.template)]);
   const canvas = document.createElement("canvas");
   canvas.width = W;
   canvas.height = H;

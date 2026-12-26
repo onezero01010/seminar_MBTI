@@ -1,3 +1,4 @@
+import { getTemplateImage, isImageTemplate } from "./images";
 import {
   MIN_FONT_SIZE,
   fontSpec,
@@ -25,8 +26,9 @@ const CARD_PAD_TOP = 116;
 const CARD_PAD_BOTTOM = 72;
 
 /** 문구 카드의 가운데 y와, 카드가 차지할 수 있는 최대 높이 */
-const CARD_CY = 990;
-const CARD_MAX_H = 820;
+const CARD_AREA = { cy: 990, maxH: 820 };
+/** 인물 그림이 있는 템플릿은 얼굴(y≈1270부터)을 가리지 않게 카드를 위쪽에 둔다. */
+const CARD_AREA_ABOVE_PEOPLE = { cy: 860, maxH: 740 };
 
 // ---------------------------------------------------------------------------
 // 줄바꿈
@@ -175,12 +177,14 @@ export function drawWallpaper(
   design: WallpaperDesign,
   options: DrawOptions = {},
 ) {
-  const palette = palettes[design.color];
+  // 그림 템플릿은 색이 정해져 있어 고른 배경 색상을 쓰지 않는다.
+  const palette = palettes[isImageTemplate(design.template) ? "ivory" : design.color];
+  const area = design.template === "walk" ? CARD_AREA_ABOVE_PEOPLE : CARD_AREA;
   drawBackground(ctx, design.template, palette);
 
   const isPlaceholder = design.text.trim() === "";
   const text = isPlaceholder ? (options.placeholder ?? "") : design.text;
-  drawTextCard(ctx, design, palette, text, CARD_CY, CARD_MAX_H, isPlaceholder);
+  drawTextCard(ctx, design, palette, text, area.cy, area.maxH, isPlaceholder);
 }
 
 function drawTextCard(
@@ -269,6 +273,15 @@ function drawMotif(ctx: CanvasRenderingContext2D, template: TemplateId, p: Palet
     }
   } else if (template === "autumn") {
     mapleLeaf(ctx, 0, 0, 28, 0.2, AUTUMN_COLORS[0]);
+  } else if (template === "walk") {
+    // 작은 십자가
+    ctx.lineWidth = 6;
+    ctx.beginPath();
+    ctx.moveTo(0, -26);
+    ctx.lineTo(0, 26);
+    ctx.moveTo(-16, -8);
+    ctx.lineTo(16, -8);
+    ctx.stroke();
   } else {
     snowflake(ctx, 0, 0, 28, p.deep);
   }
@@ -284,7 +297,21 @@ export function drawBackground(ctx: CanvasRenderingContext2D, template: Template
   if (template === "spring") drawSpring(ctx, p);
   else if (template === "summer") drawSummer(ctx, p);
   else if (template === "autumn") drawAutumn(ctx, p);
+  else if (template === "walk") drawImageTemplate(ctx, template);
   else drawWinter(ctx, p);
+}
+
+/** 그림 파일 템플릿. 그림이 아직 없으면 비슷한 색으로 채워 둔다. */
+function drawImageTemplate(ctx: CanvasRenderingContext2D, template: TemplateId) {
+  const image = getTemplateImage(template);
+  if (image) {
+    ctx.drawImage(image, 0, 0, W, H);
+  } else {
+    verticalGradient(ctx, [
+      [0, "#fae3cb"],
+      [1, "#fdf3dc"],
+    ]);
+  }
 }
 
 const BLOSSOM = "#f7b9c4";

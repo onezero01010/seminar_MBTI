@@ -1,4 +1,4 @@
-export type TemplateId = "spring" | "summer" | "autumn" | "winter";
+export type TemplateId = "spring" | "summer" | "autumn" | "winter" | "walk";
 export type ColorId = "ivory" | "pink" | "sky" | "green" | "purple";
 export type FontId = "jua" | "gaegu" | "melody" | "gamja" | "dongle" | "poor" | "single" | "pen";
 export type SizeId = "small" | "medium" | "large";
@@ -43,6 +43,7 @@ export const templateOptions: { id: TemplateId; label: string }[] = [
   { id: "summer", label: "여름 · 푸른 바다" },
   { id: "autumn", label: "가을 · 단풍 숲" },
   { id: "winter", label: "겨울 · 눈 오는 날" },
+  { id: "walk", label: "동행 · 함께 걷는 길" },
 ];
 
 export const palettes: Record<ColorId, Palette> = {
