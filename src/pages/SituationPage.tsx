@@ -4,6 +4,8 @@ import { useNavigate } from "react-router-dom";
 import { NunIllustration } from "../components/NunIllustration";
 import { useQuiz } from "../state/useQuiz";
 
+const rooms = ["라우라", "로메로", "보스코"];
+
 const inputClass =
   "min-h-14 w-full min-w-0 rounded-xl border-[2.5px] bg-white px-4 text-lg font-bold outline-none placeholder:font-medium placeholder:text-ink/45 focus:border-berry focus:ring-4 focus:ring-berry/25";
 
@@ -11,17 +13,17 @@ export function SituationPage() {
   const { profile, setProfile } = useQuiz();
   const navigate = useNavigate();
   const nameRef = useRef<HTMLInputElement>(null);
-  const locationRef = useRef<HTMLInputElement>(null);
+  const roomRef = useRef<HTMLInputElement>(null);
   const [submitted, setSubmitted] = useState(false);
   const nameEmpty = profile.name.trim() === "";
-  const locationEmpty = profile.location.trim() === "";
+  const locationEmpty = !rooms.includes(profile.location);
   const nameError = submitted && nameEmpty;
   const locationError = submitted && locationEmpty;
 
   const start = () => {
     if (nameEmpty || locationEmpty) {
       setSubmitted(true);
-      const target = nameEmpty ? nameRef.current : locationRef.current;
+      const target = nameEmpty ? nameRef.current : roomRef.current;
       target?.focus({ preventScroll: true });
       target?.scrollIntoView({ behavior: "smooth", block: "center" });
       return;
@@ -48,7 +50,7 @@ export function SituationPage() {
           <div className="rounded-2xl border-2 border-dashed border-ink/25 p-4 text-center sm:p-5">
             <p className="font-display text-2xl tracking-widest text-ink sm:text-3xl">발 령 장</p>
             <div className="mt-4 space-y-4 rounded-2xl border-2 border-ink bg-sunny/30 p-4 text-left">
-              <p className="text-center text-base font-bold">✏️ 이름과 방 이름을 적어 주세요</p>
+              <p className="text-center text-base font-bold">✏️ 이름을 적고 방을 골라 주세요</p>
               <div>
                 <label htmlFor="profile-name" className="mb-1.5 block text-lg font-bold">
                   이름
@@ -72,29 +74,39 @@ export function SituationPage() {
                   </p>
                 )}
               </div>
-              <div>
-                <label htmlFor="profile-location" className="mb-1.5 block text-lg font-bold">
-                  방 이름
-                </label>
-                <input
-                  ref={locationRef}
-                  id="profile-location"
-                  value={profile.location}
-                  onChange={(e) => setProfile({ ...profile, location: e.target.value })}
-                  maxLength={40}
-                  autoComplete="off"
-                  placeholder="예) 라우라, 로메로"
-                  aria-required="true"
-                  aria-invalid={locationError}
-                  aria-describedby={locationError ? "profile-location-error" : undefined}
-                  className={`${inputClass} ${locationError ? "border-berry" : "border-ink"}`}
-                />
+              <fieldset
+                aria-describedby={locationError ? "profile-location-error" : undefined}
+              >
+                <legend className="mb-1.5 text-lg font-bold">방 이름</legend>
+                <div className="grid grid-cols-3 gap-2">
+                  {rooms.map((room, index) => (
+                    <label key={room} className="relative cursor-pointer">
+                      <input
+                        ref={index === 0 ? roomRef : undefined}
+                        type="radio"
+                        name="profile-location"
+                        value={room}
+                        checked={profile.location === room}
+                        onChange={() => setProfile({ ...profile, location: room })}
+                        required
+                        className="peer sr-only"
+                      />
+                      <span
+                        className={`flex min-h-14 items-center justify-center rounded-xl border-[2.5px] bg-white text-lg font-bold peer-checked:border-ink peer-checked:bg-berry peer-checked:text-white peer-focus-visible:ring-4 peer-focus-visible:ring-berry/40 ${
+                          locationError ? "border-berry" : "border-ink"
+                        }`}
+                      >
+                        {room}
+                      </span>
+                    </label>
+                  ))}
+                </div>
                 {locationError && (
                   <p id="profile-location-error" role="alert" className="mt-1.5 text-base font-bold text-red-700">
-                    방 이름을 적어 주세요.
+                    방 이름을 골라 주세요.
                   </p>
                 )}
-              </div>
+              </fieldset>
             </div>
             <dl className="mt-4 space-y-2 text-left text-sm sm:text-base">
               <div className="flex gap-3">
